@@ -9,6 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import java.util.Comparator;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import kg.attractor.java.homework.domain.Item;
+
 public class RestaurantOrders {
     // Этот блок кода менять нельзя! НАЧАЛО!
     private List<Order> orders;
@@ -37,6 +44,72 @@ public class RestaurantOrders {
     //----------------------------------------------------------------------
     //------   Реализация ваших методов должна быть ниже этой линии   ------
     //----------------------------------------------------------------------
+
+    public void printOrders(List<Order> orderList) {
+        for (Order order : orderList) {
+            System.out.println(
+                    order.getCustomer().getFullName()
+                            + " | total=" + order.getTotal()
+                            + " | homeDelivery=" + order.isHomeDelivery()
+            );
+        }
+    }
+
+    public List<Order> getTopOrders(List<Order> orderList, int n) {
+        return orderList.stream()
+                .sorted(Comparator.comparingDouble(Order::getTotal).reversed())
+                .limit(n)
+                .collect(Collectors.toList());
+    }
+
+    public List<Order> getBottomOrders(List<Order> orderList, int n) {
+        return orderList.stream()
+                .sorted(Comparator.comparingDouble(Order::getTotal))
+                .limit(n)
+                .collect(Collectors.toList());
+    }
+
+    public List<Order> getHomeDeliveryOrders(List<Order> orderList) {
+        return orderList.stream()
+                .filter(Order::isHomeDelivery)
+                .collect(Collectors.toList());
+    }
+
+    public Order getMostProfitableHomeDeliveryOrder(List<Order> orderList) {
+        return orderList.stream()
+                .filter(Order::isHomeDelivery)
+                .max(Comparator.comparingDouble(Order::getTotal))
+                .orElse(null);
+    }
+
+    public Order getLeastProfitableHomeDeliveryOrder(List<Order> orderList) {
+        return orderList.stream()
+                .filter(Order::isHomeDelivery)
+                .min(Comparator.comparingDouble(Order::getTotal))
+                .orElse(null);
+    }
+
+
+    public List<Order> getOrdersBetweenTotals(List<Order> orderList, double minOrderTotal, double maxOrderTotal) {
+        return orderList.stream()
+                .filter(order -> order.getTotal() > minOrderTotal && order.getTotal() < maxOrderTotal)
+                .collect(Collectors.toList());
+    }
+
+
+    public double getTotalSumOfAllOrders(List<Order> orderList) {
+        return orderList.stream()
+                .mapToDouble(Order::getTotal)
+                .sum();
+    }
+
+    public Set<String> getSortedUniqueEmails(List<Order> orderList) {
+        return orderList.stream()
+                .map(order -> order.getCustomer().getEmail())
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+
 
     // Наполните этот класс решением домашнего задания.
     // Вам необходимо создать все необходимые методы
