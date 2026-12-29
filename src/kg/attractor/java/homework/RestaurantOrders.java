@@ -110,6 +110,44 @@ public class RestaurantOrders {
     }
 
 
+    public Map<String, List<Order>> getOrdersGroupedByCustomerName(List<Order> orderList) {
+        return orderList.stream()
+                .collect(Collectors.groupingBy(order -> order.getCustomer().getFullName()));
+    }
+
+    public Map<String, Double> getTotalSumByCustomerName(List<Order> orderList) {
+        return orderList.stream()
+                .collect(Collectors.groupingBy(
+                        order -> order.getCustomer().getFullName(),
+                        Collectors.summingDouble(Order::getTotal)
+                ));
+    }
+
+    public String getTopCustomerName(List<Order> orderList) {
+        Map<String, Double> totals = getTotalSumByCustomerName(orderList);
+        return totals.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
+
+    public String getLowestCustomerName(List<Order> orderList) {
+        Map<String, Double> totals = getTotalSumByCustomerName(orderList);
+        return totals.entrySet().stream()
+                .min(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(null);
+    }
+
+    public Map<String, Integer> getSoldItemsCount(List<Order> orderList) {
+        return orderList.stream()
+                .flatMap(order -> order.getItems().stream())
+                .collect(Collectors.groupingBy(
+                        Item::getName,
+                        Collectors.summingInt(Item::getAmount)
+                ));
+    }
+
 
     // Наполните этот класс решением домашнего задания.
     // Вам необходимо создать все необходимые методы
